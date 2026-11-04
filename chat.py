@@ -200,8 +200,7 @@ class Session:
     asked: list = field(default_factory=list)          # fields we already asked about
     used_strategies: list = field(default_factory=list)
     student_id: str = None                             # who is chatting; None = nothing kept between chats
-    saved_level: int = 0                               # highest level in this chat's history line
-    flagged: int = 0                                   # messages at level 2-3 in this chat
+    flagged: dict = field(default_factory=lambda: {2: 0, 3: 0})  # messages at level 2 / 3 in this chat
     history_line: int = None                           # this chat's line in the student's history
     mode: str = "normal"                               # "safety" after a level 2-3 message
     counseling_mentioned: bool = False
@@ -483,13 +482,12 @@ class ChatPath:
         if risk["level"] >= 2:
             cause = "model_unavailable" if risk["source"] == "fallback" else None
             self.events.log(risk["level"], "chat", cause)
-            # history: one line per chat (highest level + how many messages were level 2-3), not
+            # history: one line per chat (how many messages were level 2, how many level 3), not
             # when the level only came from qwen being down (that is not a hard day for the student)
             if s.student_id and cause is None:
-                s.flagged += 1
-                s.saved_level = max(s.saved_level, risk["level"])
-                s.history_line = self.memory.save_chat(s.student_id, s.history_line, s.saved_level,
-                                                       s.flagged, date.today().isoformat())
+                s.flagged[risk["level"]] += 1
+                s.history_line = self.memory.save_chat(s.student_id, s.history_line, s.flagged[2],
+                                                       s.flagged[3], date.today().isoformat())
             # the level-2 text once per session, then caring follow-ups so it stays a conversation;
             # level 3 (emergency numbers) is shown every time
             if s.mode == "safety" and risk["level"] == 2:

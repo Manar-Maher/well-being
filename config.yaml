@@ -53,7 +53,7 @@ safety:
   # level 2-3 events: time, level, input type only (FR-MH-SAFE-08)
   event_log: logs/safety_events.jsonl
   # per student, never their words: a history with one line per chat that had a level 2-3 (date,
-  # highest level, how many messages were level 2-3; kept for tracking over time) and a mark so
+  # how many messages were level 2 and how many level 3; kept for tracking over time) and a mark so
   # the next chat after a level 3 starts with a check-in (FR-MH-SAFE-10)
   student_memory: logs/student_memory.json
 

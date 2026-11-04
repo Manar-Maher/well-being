@@ -288,7 +288,7 @@ class TestCheckInAfterLevel3(ChatTestCase):
         saved = bot.memory.path.read_text(encoding="utf-8")
         self.assertNotIn("secret", saved)
         self.assertEqual(set(json.loads(saved)["sara"]), {"history", "checkin_waiting"})
-        self.assertEqual(set(bot.memory.history("sara")[0]), {"date", "level", "flagged_messages"})
+        self.assertEqual(set(bot.memory.history("sara")[0]), {"date", "level2_messages", "level3_messages"})
 
     def test_history_stays_after_the_checkin(self):
         fake = FakeQwen(safety={"level": 3})
@@ -296,10 +296,10 @@ class TestCheckInAfterLevel3(ChatTestCase):
         bot.handle("monday", "I'm taking all my pills tonight", student_id="sara")
         fake.safety = {"level": 0}
         bot.handle("tuesday", "hi", student_id="sara")   # the check-in
-        self.assertEqual([x["level"] for x in bot.memory.history("sara")], [3])
+        self.assertEqual([x["level3_messages"] for x in bot.memory.history("sara")], [1])
         self.assertFalse(bot.memory.checkin_waiting("sara"))
 
-    def test_one_line_per_chat_with_highest_level_and_count(self):
+    def test_one_line_per_chat_counting_level2_and_level3_apart(self):
         fake = FakeQwen(safety={"level": 2})
         bot = self.make_bot(fake)
         bot.handle("monday", "I don't want to be here anymore", student_id="sara")
@@ -310,8 +310,9 @@ class TestCheckInAfterLevel3(ChatTestCase):
         bot.handle("monday", "ok", student_id="sara")                    # level 0: not counted
         fake.safety = {"level": 2}
         bot.handle("friday", "I don't want to be here anymore", student_id="sara")   # a new chat
-        self.assertEqual([(x["level"], x["flagged_messages"]) for x in bot.memory.history("sara")],
-                         [(3, 3), (2, 1)])
+        # monday: 2 messages at level 2 and 1 at level 3 (never "3 at level 3"); friday: 1 at level 2
+        self.assertEqual([(x["level2_messages"], x["level3_messages"]) for x in bot.memory.history("sara")],
+                         [(2, 1), (1, 0)])
 
     def test_qwen_down_is_not_a_hard_day(self):
         bot = self.make_bot(FakeQwen(down=True))   # fallback level 2

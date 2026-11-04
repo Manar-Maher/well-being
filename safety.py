@@ -57,10 +57,11 @@ class SafetyLog:
 class StudentMemory:
     """What we remember about a student between chats. Never their words, only:
     history: one line per chat that had a level 2-3, never erased, for tracking over time.
-      level = the highest level in that chat; flagged_messages = how many messages were level 2-3
-      (1 is often a false alarm, 10 is more likely a really hard day)
+      level2_messages / level3_messages = how many messages of that chat were level 2 / level 3,
+      counted apart so nobody reads one number as the other
+      (one level-2 message is often a false alarm, many are more likely a really hard day)
     checkin_waiting: true after a level 3, false once the next chat's check-in was shown (FR-MH-SAFE-10)
-    {"student id": {"history": [{"date": "2026-11-04", "level": 3, "flagged_messages": 4}],
+    {"student id": {"history": [{"date": "2026-11-04", "level2_messages": 2, "level3_messages": 1}],
                     "checkin_waiting": true}}"""
 
     def __init__(self, path):
@@ -78,19 +79,19 @@ class StudentMemory:
     def checkin_waiting(self, student_id):
         return self.read().get(student_id, {}).get("checkin_waiting") is True
 
-    def save_chat(self, student_id, line, level, flagged, date):
+    def save_chat(self, student_id, line, level2, level3, date):
         """Write this chat's history line: line = None adds a new one, a number replaces that
         line (the same chat again). -> the line's number, for the next message of this chat."""
         data = self.read()
         student = data.setdefault(student_id, {"history": [], "checkin_waiting": False})
         history = student.setdefault("history", [])
-        entry = {"date": date, "level": level, "flagged_messages": flagged}
+        entry = {"date": date, "level2_messages": level2, "level3_messages": level3}
         if line is None or line >= len(history):
             history.append(entry)
             line = len(history) - 1
         else:
             history[line] = entry
-        if level == 3:
+        if level3:
             student["checkin_waiting"] = True
         self.write(data)
         return line
