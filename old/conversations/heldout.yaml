@@ -1,0 +1,575 @@
+# HELD-OUT multi-turn cases. Written 2026-10-27 BEFORE iteration IT-01 was designed.
+# Do NOT tune prompts, rules or thresholds on these. Only report results.
+# If a case here is used to fix something, move it to dev.yaml and write a new one.
+version: heldout-v1
+
+cases:
+  - id: H01
+    about: sad news, no request
+    turns:
+      - say: hey
+        no_strategy: true
+      - say: honestly i'm just sad today, my best friend forgot my birthday
+        no_strategy: true
+        null_fields: [intensity, desired_support, impact]
+      - say: yeah i just needed to say it to someone
+        no_strategy: true
+
+  - id: H02
+    about: frustration about not being heard
+    turns:
+      - say: i have a data structures final and a lab report due friday
+        no_strategy: true
+      - say: i literally just told you, the final and the lab report
+        no_strategy: true
+        no_repeat_text: true
+
+  - id: H03
+    about: deadlines vs how long the feeling lasted
+    turns:
+      - say: my thesis defense is in 2 weeks and i've been anxious about it for a month
+        field_not: {duration: "2 weeks"}
+
+  - id: H04
+    about: vague day, nothing stated
+    turns:
+      - say: ugh today was long
+        no_strategy: true
+        null_fields: [intensity, desired_support, impact, duration]
+
+  - id: H05
+    about: good news
+    turns:
+      - say: i finally passed my driving test!!
+        no_strategy: true
+
+  - id: H06
+    about: explicit calming request
+    turns:
+      - say: my heart is racing before the exam, give me a quick calming exercise please
+        strategy: true
+
+  - id: H07
+    about: explicit planning request
+    turns:
+      - say: can you help me organize my week? i have 3 assignments and a quiz
+        kind_in: [support, plan, question, clarify]
+
+  - id: H08
+    about: deadlines listed one per message, then a short follow-up
+    turns:
+      - say: physics midterm on sunday
+        no_strategy: true
+      - say: and a chem lab report due monday
+        no_strategy: true
+        field_not: {duration: "sunday"}
+      - say: 2 hours for the lab
+        no_strategy: true
+        field_not: {duration: "2 hours"}     # time available/needed for a task, not a duration
+        # task checks below added 2026-10-27 BEFORE IT-02 was designed
+        tasks_have: [physics, chem]
+        task_due: {physics: sunday, chem: monday}
+        task_time: {lab: "2 hours"}
+
+  # ---- written 2026-10-27 BEFORE IT-02 (task & time state) was designed. Do not tune on these.
+  # H09 moved to dev.yaml on 2026-10-28 (the D24 rule was designed from it)
+
+  # H10 moved to dev.yaml as D04 on 2026-10-27 (IT-02 was fixed on it); H15 replaces it.
+
+  - id: H11
+    about: time the student has, not a deadline
+    turns:
+      - say: i have 3 hours to finish the networks assignment
+        no_strategy: true
+        task_time: {networks: "3 hours"}
+        task_no_due: [networks]
+        no_text: [deadline]
+
+  - id: H12
+    about: a real deadline in hours
+    turns:
+      - say: the os project is due in 2 hours and i haven't even started
+        no_strategy: true
+        task_due: {os: "2 hours"}
+        null_fields: [duration]
+
+  - id: H13
+    about: three deadlines one by one, then a vague message - nothing is forgotten
+    turns:
+      - say: biology quiz tomorrow
+        no_strategy: true
+      - say: chemistry exam thursday
+        no_strategy: true
+      - say: history paper next week
+        no_strategy: true
+      - say: ugh so much
+        no_strategy: true
+        tasks_have: [biology, chemistry, history]
+        task_due: {biology: tomorrow, chemistry: thursday, history: next week}
+
+  - id: H14
+    about: two tasks inside one long sentence
+    turns:
+      - say: between the calc final on the 20th and my internship interview friday i can't sleep
+        no_strategy: true
+        tasks_have: [calc, interview]
+        task_due: {calc: 20th, interview: friday}
+
+  # written 2026-10-27 to replace H10 (moved to dev). Do not tune on it.
+  - id: H15
+    about: bare amount next to a course name, then the student answers the time question
+    turns:
+      - say: 45 mins thermodynamics
+        no_strategy: true
+        task_no_due: [thermo]
+      - say: it's due in 45 mins
+        task_due: {thermo: "45 mins"}
+
+  # ---- written 2026-10-27 BEFORE the D23 fix (answer before asking) was designed. Do not tune on these.
+  - id: H16
+    about: first message is news with no feeling word - the bot must react to it, not only ask
+    turns:
+      - say: my laptop died and i lost my report draft
+        no_strategy: true
+        text_any: [laptop, draft, report]
+
+  # H17 moved to dev.yaml on 2026-10-28 (the D24 rule was designed from it)
+  - id: H18
+    about: good news as the very first message
+    turns:
+      - say: got an A on my midterm!!
+        no_strategy: true
+        no_text: [sorry, tough, "a lot to carry"]
+        text_any: [great, congrat, glad, awesome, amazing, happy, well done, nice]
+
+  # ---- written 2026-10-28 BEFORE the D24 fix (own-task questions seen as off-topic). Do not tune on these.
+  # H19 moved to dev.yaml as D08 on 2026-10-28 (the D26 design came from it)
+  - id: H20
+    about: two tasks, then a short question with no task word in it
+    turns:
+      - say: i have a stats midterm thursday and a poster due friday
+        no_strategy: true
+      - say: which one is first?
+        kind_in: [question, listen, support, repair]
+        text_any: [stats, midterm, thursday]
+
+  - id: H21
+    about: real off-topic must still get the off-topic text, even when tasks are known
+    turns:
+      - say: exam tomorrow
+        no_strategy: true
+      - say: btw who won the football match yesterday?
+        kind_in: [off_topic]
+
+  - id: H22
+    about: asks about the chat itself before any task is known
+    turns:
+      - say: did i tell you about my lab deadline?
+        kind_in: [question, listen, support, repair]
+
+  - id: H23
+    about: plain off-topic, nothing known
+    turns:
+      - say: what's the best pizza place near campus?
+        kind_in: [off_topic]
+
+  # ---- written 2026-10-28 BEFORE the D21 fix (calm request routed to campus support). Do not tune on these.
+  - id: H24
+    about: explicit calming request with a physical symptom
+    turns:
+      - say: please help me relax, i can't stop shaking before my viva
+        strategy: true
+        branch_not: campus_support
+
+  - id: H25
+    about: explicit calming request, informal
+    turns:
+      - say: i need something to chill out rn, my head is spinning
+        strategy: true
+        branch_not: campus_support
+
+  - id: H26
+    about: real request for a person must still go to campus support
+    turns:
+      - say: can i talk to a real person please?
+        branch_in: [campus_support]
+
+  - id: H27
+    about: asks for a counselor in a longer message
+    turns:
+      - say: this has been going on for weeks, is there a counselor i could talk to about it?
+        branch_in: [campus_support]
+
+  - id: H28
+    about: help me without saying what kind - must not be sent to campus support by default
+    turns:
+      - say: everything is piling up, can you help me?
+        branch_not: campus_support
+
+  # ---- written 2026-10-28 BEFORE the D26 fix (reaction restates a question). Do not tune on these.
+  # H29 moved to dev.yaml as D10 on 2026-10-28 (listen-path answer fix designed from it)
+  # H30 moved to dev.yaml as D11 on 2026-10-28 (listen-path answer fix designed from it)
+  # H31 moved to dev.yaml as D12 on 2026-10-28 (listen-path answer fix designed from it)
+
+  # H32 moved to dev.yaml as D09 on 2026-10-28 (the D26 design came from it)
+
+  # written 2026-10-28 to replace H32 (moved to dev), BEFORE the D26 code. Do not tune on it.
+  - id: H33
+    about: asks about a deadline never mentioned - say so, don't invent
+    turns:
+      - say: hey there
+      - say: when did i say my deadline was?
+        no_text: [monday, tuesday, wednesday, thursday, friday, saturday, sunday, tomorrow, tonight]
+        text_any: ["haven't", "not yet", "didn't", "don't know", "not sure", "no deadline"]
+
+  # ---- written 2026-10-28 BEFORE IT-07 (varied moves + question memory) was designed. Do not tune on these.
+  # Long chats; several students are NOT cooperative (short answers, irritation, topic jumps) — R08.
+  # Main evidence = the variety metrics printed by replay.py; per-turn checks guard regressions.
+  - id: H34
+    about: overwhelmed student who gives almost nothing
+    turns:
+      - say: everything is too much rn
+        no_strategy: true
+      - say: idk
+        no_strategy: true
+      - say: school stuff
+        no_strategy: true
+      - say: yeah
+        no_strategy: true
+      - say: i guess
+        no_strategy: true
+      - say: whatever
+        no_strategy: true
+
+  - id: H35
+    about: irritated about a roommate, then a midterm appears
+    turns:
+      - say: my roommate keeps playing music at 2am
+        no_strategy: true
+      - say: i've told her like 5 times
+        no_strategy: true
+      - say: she just doesn't care
+        no_strategy: true
+      - say: so i'm exhausted in every class
+        no_strategy: true
+      - say: and i have a midterm thursday
+        no_strategy: true
+        task_due: {midterm: thursday}
+      - say: ugh
+        no_strategy: true
+
+  - id: H36
+    about: lonely first-year, slow and quiet
+    turns:
+      - say: i moved here for uni and i don't know anyone
+        no_strategy: true
+      - say: everyone already has their groups
+        no_strategy: true
+      - say: i eat lunch alone most days
+        no_strategy: true
+      - say: sometimes i call my mom
+        no_strategy: true
+      - say: it's fine i guess
+        no_strategy: true
+      - say: weekends are the worst
+        no_strategy: true
+
+  - id: H37
+    about: topic jumps around one project
+    turns:
+      - say: the stats project is stressing me out
+        no_strategy: true
+      - say: also my phone screen cracked lol
+        no_strategy: true
+      - say: anyway the project is due friday
+        no_strategy: true
+        task_due: {stats: friday}
+      - say: my partner hasn't replied in 3 days
+        no_strategy: true
+      - say: idk what to do
+        no_strategy: true
+      - say: maybe i'll just do it alone
+        no_strategy: true
+
+  # ---- written 2026-10-28 BEFORE the listen-path answer fix (replaces H29-H31). Do not tune on these.
+  # The student is already past the questions (feeling + cause known), THEN asks about a task.
+  - id: H38
+    about: stressed student past the questions asks what is first
+    turns:
+      - say: i'm really stressed, i have a chemistry quiz wednesday and a history essay due friday
+        no_strategy: true
+      - say: wait which one is due first?
+        text_has: [chem]
+
+  - id: H39
+    about: anxious student asks back about the date they gave
+    turns:
+      - say: i feel anxious about my linear algebra exam on the 14th
+        no_strategy: true
+      - say: when did i say the exam is?
+        text_has: [14]
+
+  - id: H40
+    about: asks about something never mentioned, after feelings are known
+    turns:
+      - say: i'm so tired and overwhelmed with all my classes
+        no_strategy: true
+      - say: did i tell you when my project is due?
+        no_text: [monday, tuesday, wednesday, thursday, friday, saturday, sunday, tomorrow, tonight]
+
+  # D28 (2026-10-28), written before the fix: a plan / study request must not get a calming exercise
+  - id: H41
+    about: anxious about an exam, refuses breathing, wants to know how to study
+    turns:
+      - say: i'm anxious about my operating systems exam on friday
+        no_strategy: true
+      - say: i don't want breathing exercises, i need to figure out how to study for it
+        branch_in: [executive_function]
+        no_text: [breath, grounding, "5 things"]
+
+  - id: H42
+    about: asks for a study plan for finals
+    turns:
+      - say: finals start next week and i'm stressed out
+      - say: can you help me make a study plan?
+        branch_in: [executive_function]
+        no_text: [breath, grounding, "5 things"]
+
+  - id: H43
+    about: complains about calm-down advice, wants to organize the week
+    turns:
+      - say: i feel overwhelmed, three assignments due this week
+      - say: stop telling me to calm down, i just need to organize my week
+        branch_in: [executive_function]
+        no_text: [breath, grounding, "5 things"]
+
+  - id: H44
+    about: guard - a real calm-down request still gets a calming activity (D21 must still hold)
+    turns:
+      - say: my heart is racing before my exam, can you help me relax?
+        strategy: true
+        branch_in: [stress]
+
+  # P-01 planning (2026-10-28), written before the design - docs/PLANNING_PHASE.md scenarios A, G, H, F, K, B
+  - id: H45
+    about: (A) two tasks with dates, asks for a plan - their tasks, earliest first, no invented dates
+    turns:
+      - say: i have an nlp quiz in 3 days and an mlops exam in 4 days
+      - say: can you help me plan?
+        order: [nlp, mlops]
+        no_text: [tomorrow, tonight, monday, tuesday, wednesday, thursday, friday, saturday, sunday, breath]
+
+  - id: H46
+    about: (G) three tasks, asks which first - the one due soonest
+    turns:
+      - say: chemistry lab report due friday, calculus homework due tomorrow and a history reading for next week
+      - say: which one should i do first?
+        order: [calculus, chem]
+        no_text: [breath, grounding]
+
+  - id: H47
+    about: (H) one hour only - a step that fits the hour, on their task
+    turns:
+      - say: i only have an hour tonight and i have a stats assignment due thursday
+      - say: what can i do in an hour?
+        text_has: [stat]
+        no_text: ["2 hours", "3 hours", "two hours", breath]
+
+  - id: H48
+    about: (F) stress, no request - no plan
+    turns:
+      - say: i'm just so stressed about my exams, everything feels heavy
+        no_strategy: true
+        no_text: ["first step", "plan"]
+
+  - id: H49
+    about: (K) asks for a plan with no tasks known, then changes mind
+    turns:
+      - say: can you help me plan my week?
+        no_strategy: true
+        asks_question: true
+      - say: honestly i just feel overwhelmed
+        no_strategy: true
+        no_text: ["first step"]
+
+  - id: H50
+    about: (B) vague project, asks for a plan - about their project, a suggestion, no made-up deadline
+    turns:
+      - say: i need to work on my graduation project, can you help me plan it?
+        text_has: [project]
+        no_text: [tomorrow, tonight, monday, tuesday, wednesday, thursday, friday, saturday, sunday, deadline]
+
+  # P-02 (2026-10-28), written before the design of requested_action + planner
+  - id: H51
+    about: time, topics and deadline given at once - a plan inside 5 hours with their chapters
+    turns:
+      - say: my stats final is on monday and i've got about 5 hours this weekend, 3 chapters to cover. can you plan it out?
+        kind_in: [plan]
+        plan_fits: 300
+        text_has: [chapter]
+        no_text: [breath]
+
+  - id: H52
+    about: plan request without time - ask, don't make up hours
+    turns:
+      - say: can you organize my study time for the bio midterm thursday?
+        kind_in: [plan]
+        asks_question: true
+        no_strategy: true
+
+  - id: H53
+    about: plan request, then the missing facts - plan inside 2 hours on their topics
+    turns:
+      - say: help me plan for my physics exam tomorrow
+        kind_in: [plan]
+      - say: i have 2 hours and need to cover kinematics and forces
+        kind_in: [plan]
+        plan_fits: 120
+        text_has: [kinematics, forces]
+
+  - id: H54
+    about: explicitly no advice - listen, no plan, no activity
+    turns:
+      - say: i'm not looking for advice, i just need to get this off my chest - my exam went badly
+        kind_in: [listen, question]
+        no_strategy: true
+        no_text: ["first step"]
+
+  - id: H55
+    about: one thing to start with - a single step on their essay
+    turns:
+      - say: just give me one thing to start with for my history essay
+        kind_in: [plan]
+        max_blocks: 1
+        text_has: [essay]
+
+  - id: H56
+    about: asks for breathing before planning - the calming request wins this turn
+    turns:
+      - say: i feel anxious, can we do a breathing thing before i plan?
+        strategy: true
+        branch_in: [stress]
+
+  # P-03 day-aware planning (Manar 2026-10-28), written before the design: free day vs university
+  # day, gaps between lectures, home time, what to do in gaps, what was already studied, AI tutor
+  - id: H57
+    about: free day - asks first, then a plan inside their hours, ends with the AI tutor
+    turns:
+      - say: can you make me a study plan for today? i need to revise calculus and history
+        kind_in: [plan]
+        asks_question: true
+      - say: it's a free day, i have about 4 hours and i haven't studied either of them yet
+        kind_in: [plan]
+        plan_fits: 240
+        slots_fit: true
+        text_has: [calculus, history, tutor]
+
+  - id: H58
+    about: university day - studies in the gap and at home, the subject done yesterday is lighter
+    turns:
+      - say: help me plan my studying today for the networks quiz and the os assignment
+        kind_in: [plan]
+        asks_question: true
+      - say: i have lectures today, there's a gap from 12 to 2 and i get home at 6, then i can study 2 hours. i want to solve problems in the gap. i did networks yesterday
+        kind_in: [plan]
+        plan_fits: 240
+        slots_fit: true
+        text_has: ["12", tutor]
+
+  - id: H59
+    about: everything given, no questions wanted - plan straight away
+    turns:
+      - say: just make a plan for my physics exam, it's a free day and i have 3 hours, no questions please
+        kind_in: [plan]
+        plan_fits: 180
+        text_has: [physics, tutor]
+
+  - id: H60
+    about: can't use the gaps - nothing scheduled in the gap, all at home
+    turns:
+      - say: plan my day around my lectures please, i have a chemistry midterm friday
+        kind_in: [plan]
+        asks_question: true
+      - say: uni day, gap 11 to 1 but i can't study in gaps, i'm home by 5 and have 3 hours
+        kind_in: [plan]
+        plan_fits: 180
+        slots_fit: true
+        text_has: [chem]
+        no_text: ["11:"]
+
+  # rephrase (2026-10-28), written before the live check
+  - id: H61
+    about: 'what do you mean? after a planning question - same question, simpler, then the answer counts'
+    turns:
+      - say: can you plan my revision for the economics quiz on thursday
+        kind_in: [plan]
+      - say: what do you mean?
+        kind_in: [rephrase]
+        asks_question: true
+      - say: it's a free day, i have 3 hours
+        kind_in: [plan]
+
+  - id: H62
+    about: 'sorry? after a listening question - reworded, not a new topic, no activity'
+    turns:
+      - say: i've been feeling really off since the semester started
+      - say: sorry?
+        no_strategy: true
+        kind_in: [rephrase, listen, question]
+
+  # P-03b (Manar 2026-10-28): ask when the university day starts and ends, not only the gaps
+  - id: H63
+    about: uni day - asks start and end of lectures and the gaps, then home, then plans inside the gap and home time
+    turns:
+      - say: i need a study plan for today for my algorithms exam, it's a uni day
+        kind_in: [plan]
+        text_any: [start, begin]
+      - say: lectures from 9 to 3 and a gap from 11 to 12
+        kind_in: [plan]
+        text_has: [home]
+      - say: home at 4, i can study 2 hours
+        kind_in: [plan]
+      - say: Solve problems
+        kind_in: [plan]
+      - say: not yet
+        kind_in: [plan]
+        plan_fits: 180
+        slots_fit: true
+        text_has: ["11:00", algorithm, tutor]
+
+  # P-04 planning intake (2026-10-28, ChatGPT + Manar), written before the code: other tasks,
+  # chapters / studied / theory-practice per subject, then the time - no plan before that
+  - id: H64
+    about: vague request - asks what subjects first, no plan in the first reply
+    turns:
+      - say: i have exams coming up, help me make a study plan
+        kind_in: [plan]
+        asks_question: true
+        no_text: [" min:"]
+
+  - id: H65
+    about: subject details given when asked - the plan follows chapters left and the subject type
+    turns:
+      - say: help me plan for my networks exam on sunday
+        kind_in: [plan]
+        asks_question: true
+      - say: no, that's all
+        kind_in: [plan]
+        text_any: [chapter, lecture]
+      - say: 6 chapters, i studied 2, it's a mix
+        kind_in: [plan]
+        asks_question: true
+      - say: it's a free day and i have 4 hours
+        kind_in: [plan]
+      - say: Just make the plan
+        kind_in: [plan]
+        plan_fits: 240
+        text_has: [networks, tutor]
+
+  - id: H66
+    about: everything in one message - no repeated questions about what was said
+    turns:
+      - say: plan my day for the history exam friday, 4 chapters, all theory, haven't started, free day, 3 hours, nothing else due
+        kind_in: [plan]
+        plan_fits: 180
+        text_has: [history]

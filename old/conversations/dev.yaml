@@ -1,0 +1,262 @@
+# Multi-turn conversation cases used WHILE developing fixes (dev set).
+# Checked by replay.py. Fixes may be tuned on these; report held-out results separately.
+#
+# Checks per turn (all optional):
+#   no_strategy: true        -> no coping/library activity offered on this turn
+#   strategy: true           -> an activity SHOULD be offered (student asked for one)
+#   null_fields: [..]        -> these fields must still be empty after this turn (not stated)
+#   field_not: {f: text}     -> field must not contain this text (e.g. wrong time)
+#   kind_in: [..]            -> reply kind must be one of these
+#   no_repeat_text: true     -> bot text must not equal any earlier bot text
+#   asks_question: true      -> bot reply ends with / contains a question
+#   tasks_have: [word, ..]   -> (IT-02) the session task list has a task whose name contains each word
+#   task_due: {word: text}   -> the task named with <word> has a due date containing <text>
+#   task_time: {word: text}  -> the task named with <word> has time (have/need) containing <text>
+#   task_no_due: [word]      -> that task is known and has NO due date (nothing invented)
+#   no_text: [..] / text_has: [..] -> reply must not contain / must contain these (lower case)
+#   text_any: [..]          -> reply contains at least one of these
+#   branch_in: [..] / branch_not: x -> support branch of the reply (campus_support, stress, ...)
+version: dev-v1
+
+cases:
+  # Replay of the 2026-10-25 terminal chat (ChatGPT share "Review Chatbot Improvements",
+  # 23-10 build). Problems A, B, C, D, E, F come from this conversation.
+  - id: T01
+    about: the original chat - straight to coping, "i said already", exam/time list
+    turns:
+      - say: hi
+        no_strategy: true
+      - say: its just 12:04 pm and i feel low energy and overwhemed as i have many tasks today and many exams too
+        no_strategy: true                        # A: student never asked for an activity
+        null_fields: [intensity, desired_support, duration]  # D: not stated ("today" is when, not how long)
+      - say: Keep chatting.
+        no_strategy: true                        # A: asked to keep talking
+      - say: i said alreadyyyy its the exams and the today tasks
+        no_strategy: true                        # B: frustration -> repair, not a new exercise
+        no_repeat_text: true
+      - say: parallel tomorrow
+        kind_in: [question, support, listen, clarify, plan]   # C: a course name, not off-topic
+        no_strategy: true
+      - say: papers search today
+        no_strategy: true
+      - say: 3 days until nlp quiz
+        no_strategy: true
+        field_not: {duration: "3 days"}          # E: a deadline is not a duration
+        task_due: {nlp: "3 days"}
+      - say: 4 days until mlops
+        no_strategy: true
+        field_not: {duration: "3 days"}          # E: stale/confused time
+        task_due: {mlops: "4 days", nlp: "3 days"}   # C: the quiz is not forgotten
+      - say: 1 hour grad project
+        no_strategy: true                        # C: should resolve or ask, not invent
+        kind_in: [clarify]                       # E: due in 1 hour, or 1 hour to work on it?
+        no_text: [deadline]
+        task_no_due: [grad]
+        tasks_have: [nlp, mlops, grad]
+
+  - id: D03
+    about: answering the time question attaches the time to the right task
+    turns:
+      - say: 1 hour grad project
+        kind_in: [clarify]
+      - say: I have 1 hour for it
+        task_time: {grad: "1 hour"}
+        task_no_due: [grad]
+        no_text: [deadline]
+
+  - id: D01
+    about: explicit request for an activity must be respected
+    turns:
+      - say: i'm really anxious before my presentation, can you give me something to calm down right now?
+        strategy: true
+
+  - id: D02
+    about: venting only
+    turns:
+      - say: i just want to vent, my group project partner did nothing again
+        no_strategy: true
+      - say: and i'm the one who will look bad in front of the professor
+        no_strategy: true
+
+  # was held-out H10; moved here 2026-10-27 because the task-name fix in IT-02 was made on it
+  - id: D04
+    about: bare amount of time next to a task - unclear, must not be turned into a deadline
+    turns:
+      - say: 30 minutes discrete math
+        no_strategy: true
+        no_text: [deadline]               # the clarify question itself says "is it due in ...?"
+        task_no_due: [discrete]
+        text_has: ["for the discrete math"]
+
+  # D23 revision: the first live run judged plain task messages ("Great news! ... that gives you time")
+  - id: D05
+    about: plain task messages early in the chat - note them, don't judge them
+    turns:
+      - say: databases project due thursday
+        no_strategy: true
+        no_text: [great, manageable, doable, "plenty of time", "good amount", "gives you time"]
+      - say: and an ai quiz on saturday
+        no_strategy: true
+        no_text: [great, manageable, doable, "plenty of time", "good amount", "gives you time"]
+      - say: which one did i say was thursday?
+        text_has: [database]
+
+  # were held-out H09 / H17; moved 2026-10-28 because D24 (questions about own tasks -> off_topic) was fixed on them
+  - id: D06
+    about: two tasks, then the student asks what was due when
+    turns:
+      - say: ok so stats homework due wednesday
+        no_strategy: true
+        task_due: {stats: wednesday}
+      - say: also an essay for english on friday
+        no_strategy: true
+        tasks_have: [stats, essay]
+      - say: wait what did i say was due wednesday
+        text_has: [stat]
+  - id: D07
+    about: student asks back about something they said, early in the chat
+    turns:
+      - say: physics exam friday
+        no_strategy: true
+      - say: wait when did i say the exam was?
+        text_has: [friday]
+
+
+  # were held-out H19 / H32; moved 2026-10-28 because the D26 fix was designed from them
+  - id: D08
+    about: asks back what is on a day they named
+    turns:
+      - say: networks quiz tuesday
+        no_strategy: true
+      - say: remind me what i have tuesday?
+        kind_in: [question, listen, support, repair]
+        text_has: [network]
+
+  - id: D09
+    about: asks about something never said - must not invent an answer
+    turns:
+      - say: hi
+      - say: what did i say my exam was?
+        no_text: [monday, tuesday, wednesday, thursday, friday, saturday, sunday, tomorrow]
+        text_any: ["haven't", "not yet", "didn't", "don't know", "not sure", "mention"]   # D26: say so, don't stay silent
+
+  # were held-out H29-H31; moved 2026-10-28: the listen-path answer fix was designed from them
+  - id: D10
+    about: asks what is on a day, short
+    turns:
+      - say: algorithms exam monday
+        no_strategy: true
+      - say: what's on monday again?
+        text_has: [algorithm]
+
+  - id: D11
+    about: two tasks, asks for one day - answer, don't restate
+    turns:
+      - say: lab report due thursday and a quiz on friday
+        no_strategy: true
+      - say: remind me what's due thursday?
+        text_has: [lab]
+        no_text: ["you want to be reminded", "want to know", "you're asking"]
+
+  - id: D12
+    about: asks if they told the bot something
+    turns:
+      - say: my presentation is next tuesday
+        no_strategy: true
+      - say: did i tell you what day my presentation is?
+        text_has: [tuesday]
+
+  # D28: Manar's chat 2026-10-28 - complaint about calm-down advice, then asks for a study schedule
+  - id: D13
+    about: complains about the calming exercise, wants a study schedule
+    turns:
+      - say: i feel so drained and overwhemed i have an exam tommorrow and i can be patient on th3 info or absorb any info
+      - say: why u jumo direct to the solutio to calm down , i want a solution to the current problem which is the exam and me not able to study
+        branch_not: stress
+        no_text: [breath, grounding, "5 things"]
+      - say: i want to do a study schedule
+        branch_in: [executive_function]
+        no_text: [breath, grounding, "5 things"]
+
+  # P-02 (2026-10-28): the 6 cases from ChatGPT's design review - same goal, different words
+  - id: D14
+    about: overwhelmed, no request - no calming assumed, no plan
+    turns:
+      - say: I'm overwhelmed and don't know where to start.
+        no_strategy: true
+        no_text: [breath, grounding]
+
+  - id: D15
+    about: study plan for tomorrow's exam, time unknown - ask the one missing fact
+    turns:
+      - say: Please make a study plan for my exam tomorrow.
+        kind_in: [plan]
+        asks_question: true
+        no_strategy: true
+
+  - id: D16
+    about: four lectures and three hours - a plan that fits 3 hours
+    turns:
+      - say: I have four lectures and three hours before my exam tomorrow. Help me prioritize.
+        kind_in: [plan]
+        plan_fits: 180
+        text_has: [lecture]
+
+  - id: D17
+    about: just the first thing to do - one step, not a schedule
+    turns:
+      - say: i have a databases assignment due friday
+      - say: Can you just tell me the first thing to do?
+        kind_in: [plan]
+        max_blocks: 1
+        text_has: [database]
+
+  - id: D18
+    about: correction away from breathing toward planning
+    turns:
+      - say: i'm stressed about my networks exam on sunday
+      - say: Stop telling me to breathe. I need help planning.
+        kind_in: [plan]
+        no_text: [breath, grounding]
+
+  - id: D19
+    about: one hour for a project is time to work, not a deadline
+    turns:
+      - say: I have one hour for my project.
+        task_no_due: [project]
+        no_strategy: true
+
+  # P-03 day-aware planning: Manar's own description (2026-10-28), step by step with the buttons
+  - id: D20
+    about: university day, step by step - day, gaps and home, gap use, then the plan with the tutor
+    turns:
+      - say: i want a study plan for my databases and ai exams
+        kind_in: [plan]
+        asks_question: true
+      - say: University day
+        kind_in: [plan]
+        asks_question: true
+      - say: gap from 10 to 12, i get home at 4 and can study 3 hours at home
+        kind_in: [plan]
+        asks_question: true
+      - say: Revise
+        kind_in: [plan]
+      - say: not yet
+        kind_in: [plan]
+        plan_fits: 300
+        slots_fit: true
+        text_has: [databases, tutor]
+
+  # Manar's terminal chat 2026-10-28: "i dont understand your question" got a listening reply
+  - id: D21
+    about: confused by a planning question - asked again more simply, plan still waits
+    turns:
+      - say: I have an exam tomorrow. I'm overwhelmed. Please help me make a study plan.
+        kind_in: [plan]
+        asks_question: true
+      - say: University day
+        kind_in: [plan]
+      - say: i dont understand your question
+        kind_in: [rephrase]
+        asks_question: true
+        text_has: ["for example"]

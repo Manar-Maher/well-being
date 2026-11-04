@@ -1,0 +1,23 @@
+# Dataset register
+
+Datasets we could use for **evaluation** (and, much later, maybe training). Nothing here is
+downloaded yet (Manar's rule: no downloads without asking + stating the size). "Checked" means the
+official repo / page was read on that date; a license marked *not confirmed* means we must not use
+the data until someone reads the actual LICENSE file.
+
+| ID | Dataset | What it is | Size | Labels useful to us | License / allowed use | Privacy / provenance notes | Fit for us | Status |
+|---|---|---|---|---|---|---|---|---|
+| DS01 | **ESConv** (Liu et al., ACL 2021) — github.com/thu-coai/Emotional-Support-Conversation | Crowd-sourced emotional-support chats (seeker + supporter) | 1,300 conversations, 10 problem topics (repo, checked 2026-10-28) | 8 supporter strategies: Questions, Restatement/Paraphrasing, Reflection of feelings, Self-disclosure, Affirmation & Reassurance, Providing Suggestions, Information, Other | Repo notice: "Data and codes are for academic research use only" (LICENSE file text not read) | Role-played, not real students; English; US crowdworkers (not confirmed this session) | **Good for evaluation**: the strategy labels let us measure our "move" variety (R06) and question share. Grad project = academic use | Candidate — ask Manar before download |
+| DS02 | **AnnoMI** (Wu et al., ICASSP 2022 / Future Internet 2023) — github.com/uccollab/AnnoMI | Transcripts of MI demonstration videos, expert-annotated | 133 transcripts | Therapist: question (open/closed), reflection (simple/complex), input; client: change/neutral/sustain | **Not confirmed** (README shows none; LICENSE file not read) | Public demo videos (actors / real therapists); high- and low-quality MI both included | **Good for calibrating** a question-vs-reflection classifier for the R:Q metric | Blocked until license is read |
+| DS03 | **ExTES** (Zheng et al., 2023) — github.com/pandazzh2020/ExTES | LLM-generated emotional-support chats | 11,177 dialogues (paper table); repo table says 97,893 (unit unclear) | 16 strategies (Emotional Validation 19.8%, Affirmation 16.9%, Reflective Statements 14.8%, …), 36 scenarios | **None stated** in repo | Synthetic (ChatGPT-generated per the paper; not confirmed on repo page) — models trained on it inherit LLM style | Weak: synthetic + no license | Reject for now |
+| DS04 | **AugESC** (Zheng et al., Findings ACL 2023) | LM-completed dialogues from online posts | ~65K sessions | ESConv-style | Not confirmed | Built from online posts (real people's text) → privacy question | Weak for us | Reject for now |
+| DS06 | **MentalChat16K** (Xu et al., KDD 2025) — huggingface.co/datasets/ShenLab/MentalChat16K | Paraphrased real coaching interviews + GPT-3.5 synthetic QA | ~16k QA pairs (source counts inconsistent in the paper) | 7 rubric dimensions (not per-item labels) | Not stated on the paper page — check HF card | Real part: palliative-care caregivers, 415/421 female; de-identified by paraphrase + manual removal | Rubric useful; data population doesn't match students | Rubric only |
+| DS07 | **Between Help and Harm** crisis set (Arnaiz-Rodriguez et al., JMIR MH 2026) | User inputs labelled with 6 crisis categories + no crisis | 2,252 (206 val / 2,046 test) | Crisis category per input; response grades 1–5 | Not stated; repo URL inconsistent in sources | Drawn from 12 Hugging Face datasets (mixed provenance) | **Good for the safety gate (D13)** as a partial reproduction, English only | Candidate — license + download OK needed |
+| DS08 | **MentalBench-100k / MentalAlign-70k** (Badawi et al., EACL 2026) | Real therapy conversations + LLM responses + judge/expert ratings | 100k responses; 70k ratings | 7 attributes (CSS / ARS) | Not stated on the Anthology page | Real therapeutic conversations | Useful only to study judge agreement; large | Defer |
+| DS05 | **Our own sets** — conversations/dev.yaml, conversations/heldout.yaml, eval_cases.yaml | Student scenarios written by us (+ the 2026-10-25 real chat, T01) | dev 10 cases, held-out 28 cases (2026-10-28), safety eval_cases | Deterministic checks (kind, strategy, tasks, text) | Ours | T01 is Manar's own chat, used with her consent; no other real student data | **Primary** evidence for product decisions | In use |
+
+Rules we follow:
+- Performance on a public dataset (ESConv, AnnoMI) is **never** reported as performance on our
+  student scenarios, and the other way round.
+- No real student conversations are added to any set without consent; nothing from logs/ is reused.
+- Held-out cases are never used to tune; a case used to design a fix moves to dev (done 5 times so far: H09, H10, H17, H19, H32).

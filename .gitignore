@@ -1,0 +1,5 @@
+# runtime files: safety events and the per-student memory
+logs/
+# exam results hold dataset text (dataset licenses: keep out of git)
+results/
+__pycache__/

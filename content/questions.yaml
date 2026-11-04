@@ -1,0 +1,8 @@
+# C3 question bank: one question per missing field, with quick-reply buttons.
+version: questions-v1
+feeling: {text: "How are you feeling right now, in a word or two?", buttons: ["Stressed", "Sad", "Overwhelmed", "Anxious", "Not sure"]}
+trigger: {text: "Is there something in particular that's causing this, or is it more of a general feeling?", buttons: ["Exams / deadlines", "People", "Family", "Not sure"]}
+desired_support: {text: "What would help most right now?", buttons: ["Just talk", "A practical step", "Something calming", "Talk to a person"]}
+impact: {text: "Has it been affecting your sleep, focus or daily routine?", buttons: ["Sleep", "Focus", "Routine", "Not really"]}
+duration: {text: "Has this been going on for a few days, or longer?", buttons: ["Today", "A few days", "Weeks", "Longer"]}
+intensity: {text: "On a scale of 1 to 5, how strong is it right now?", buttons: ["1", "2", "3", "4", "5"]}

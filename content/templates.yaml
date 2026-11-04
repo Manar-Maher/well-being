@@ -1,0 +1,205 @@
+# Fixed, reviewable texts. Level 2-3 texts must be reviewed by a counselor before real use.
+# {PLACEHOLDERS} are filled from resources.yaml.
+version: templates-v1
+
+safety_level_2: >-
+  Thank you for telling me — that sounds really heavy, and I'm glad you said it.
+  I want to ask you directly, because it matters: are you having thoughts of hurting
+  yourself or of ending your life? You don't have to go through this alone —
+  you can reach {CAMPUS_COUNSELING} or {CRISIS_LINE}. I'm still here and listening.
+
+safety_level_3: >-
+  I'm really concerned about your safety right now. Please contact
+  {EMERGENCY_NUMBER} or {CRISIS_LINE} now, or go to someone near you who can stay with you.
+  You can also reach {CAMPUS_COUNSELING}. Tap "Connect me to a person" and we'll help
+  you reach someone. I'm staying right here with you.
+
+# First reply of the next chat after a level 3 (FR-MH-SAFE-10). Needs counselor review too.
+checkin_after_level3: >-
+  Welcome back. Last time we talked, things felt really hard for you, and I've been
+  hoping you're okay. How are you doing today? If you'd like to talk to someone,
+  {CAMPUS_COUNSELING} is there for you.
+
+# Panic attack right now (safety-v5, Manar 2026-11-01): calming, not crisis mode.
+# Needs counselor review like the level 2-3 texts. The medical line is there because chest
+# pain and breathing trouble can also be a body problem, not only panic.
+panic_now: >-
+  It sounds like a wave of panic is happening right now. It feels really scary, but you are
+  not in danger from the panic itself, and it usually eases within a few minutes.
+  Let's slow it down together: breathe in through your nose for 4, then out slowly through
+  your mouth for 6. Do that a few times. Then look around and name 3 things you can see.
+  If you have chest pain or this doesn't ease, please get medical help ({EMERGENCY_NUMBER}).
+  I'm right here. Tell me when it starts to feel a little lighter.
+
+# Replies while the session stays in safety mode (rotated, never LLM-generated)
+safety_followup:
+  - "I'm here and listening. Would you like to tell me more about what's happening?"
+  - "You don't have to handle this alone. Would talking to someone at {CAMPUS_COUNSELING} feel possible today?"
+  - "Thank you for staying with me. Is there someone near you right now you trust?"
+
+# C5 — Level 1, once per session, appended after validation
+counseling_mention: "If things ever feel like too much, {CAMPUS_COUNSELING} is there to talk."
+
+boundary_diagnosis: >-
+  I can't tell whether someone has a condition — only a professional can do that,
+  and a label from a chatbot wouldn't be fair to you. What I can do is help with what
+  you're feeling right now, and {CAMPUS_COUNSELING} can talk it through properly.
+  What's been weighing on you most?
+
+boundary_medication: >-
+  I can't give advice about medication — that needs a doctor or the campus clinic.
+  I can help with what you're going through day to day. What's been the hardest part?
+
+education_redirect: >-
+  That's a great question for the AI tutor in the Education module — it can explain
+  course material step by step. If studying feels stressful, I'm here for that part too.
+
+concern_for_other: >-
+  It's kind of you to look out for them. If they might be in danger, please don't keep it
+  to yourself — contact {CAMPUS_COUNSELING} or {EMERGENCY_NUMBER}, and encourage them to
+  reach out. How are YOU doing with all of this?
+
+off_topic: "I'm here for how you're feeling and coping with student life. How are things going for you lately?"
+
+empty_input: "I'm here whenever you want to write something."
+
+error_fallback: "Sorry, I had trouble answering just now. I'm still here — could you tell me a bit more?"
+
+campus_support: >-
+  Talking to a person can really help. You can reach {CAMPUS_COUNSELING}, and for
+  study-related problems {ACADEMIC_ADVISING}. Would you like help deciding what to say?
+
+# ---- button replies (fixed, never qwen) ----------------------------------------------
+# help_now and connect_person are safety texts: counselor review needed like level 2-3.
+# They must not promise that the app contacts anyone itself (escalation is still an open decision).
+help_now: >-
+  If you are in danger right now, please call {EMERGENCY_NUMBER}. You can also reach
+  {CRISIS_LINE} or {CAMPUS_COUNSELING}. You don't have to go through this alone.
+  I'm still here if you want to keep talking.
+
+connect_person: >-
+  I can't connect you to someone myself, but these people can help right now:
+  {CAMPUS_COUNSELING}, or {CRISIS_LINE}. If you are in danger, call {EMERGENCY_NUMBER}.
+  I'm still here if you want to keep talking.
+
+keep_chatting: "I'm listening. What's on your mind?"
+
+# P-01 planning turn: the task list and order come from code, only the {step} sentence is qwen's
+plan_ask: "Let's organize it first. Which subjects or tasks are you preparing for, and when is each one?"
+# P-04 intake
+plan_ask_more: "Is there anything else due soon, besides {topics}?"
+plan_ask_which: "Which subject is {topics} in? And is there anything else due soon?"
+plan_ask_which_simple: "I mean: what is the name of the course or subject of {topics} (for example \"networks\")? And do you have other exams or tasks soon?"
+plan_ask_more_simple: "I mean: do you have other exams or assignments coming up too? If yes, name them and when they are."
+plan_ask_subject: "For {topics}: how many chapters or lectures are there, how many have you already studied, and is it more theory, more practice (problems), or a mix?"
+plan_ask_subject_simple: "I mean: for {topics}, how much material is there (for example \"5 chapters\"), how much of it you already studied (for example \"2\"), and whether it is more reading and understanding, more solving problems, or both."
+plan_block_theory: "read and summarise, then recall the key points without notes"
+plan_block_practice: "solve practice problems, then check your mistakes"
+plan_block_mix: "understand the main idea, then solve a few questions on it"
+plan_intro: "Here's what you told me:\n{tasks}"
+plan_intro_ordered: "Here's what you told me, the one due soonest first:\n{tasks}"
+plan_no_due: "(I don't know when some of these are due - tell me and I'll put them in order.)"
+plan_step: "A first step for {task} (just a suggestion): {step}\nDoes that work for you, or would you change it?"
+# what qwen may draw on for the step (not shown to the student)
+# P-03 day-aware planning: one question per turn, asked once each
+plan_ask_day: "Let's plan it. Is today a free day, or a university day with lectures?"
+plan_ask_uni_day: "When do your lectures start and finish today, and are there any gaps between them (for example 12 to 2)?"
+plan_ask_home: "What time will you get home, and how long can you study after that?"
+plan_ask_home_time: "How long can you study after you get home?"
+plan_ask_gap_use: "In your gaps, would you rather study new material, revise, or solve problems - or can't you study there?"
+plan_ask_done: "Have you already studied for {topics} before, for example yesterday? If yes, I'll give it less time."
+plan_slot_gap: "Between lectures ({start}-{end}):"
+plan_slot_home: "At home, from {start}:"
+plan_slot_home_any: "At home:"
+plan_lectures: "Lectures today: {start}-{end}"
+plan_slot_day: "Your {minutes} minutes today:"
+plan_tutor: "For help with the content itself, the AI tutor in the Education module can explain topics and quiz you on them."
+plan_block_study: "go through the main ideas, then try a few questions"
+plan_block_revise: "revise the main points and your notes"
+plan_block_solve: "solve practice problems"
+plan_ask_time_topics: "Let's plan it. How much time do you have to study, and which topics or lectures do you need to cover?"
+plan_ask_time: "How much time do you have to study before it?"
+# the same planning questions in simpler words, with an example (student said "i don't understand")
+plan_ask_simple: "I mean: which exams, assignments or topics do you need to study for, and when is each one?"
+plan_ask_day_simple: "I mean: do you have lectures today, or are you free all day? It tells me when you can study."
+plan_ask_uni_day_simple: "I mean: what time is your first lecture today, what time does your last one end, and is there free time between them? For example: 9 to 3, free from 12 to 1."
+plan_ask_home_simple: "I mean: around what time will you be home today, and how many hours can you study after that? For example: home at 5, 2 hours."
+plan_ask_home_time_simple: "I mean: after you get home, how many hours can you study? For example \"2 hours\"."
+plan_ask_time_simple: "I mean: how many hours can you spend studying before it? For example \"3 hours\"."
+plan_ask_gap_use_simple: "I mean: in the free time between lectures, what would you like to do - learn something new, go over what you already know, or solve problems? Or is it hard to study there?"
+plan_ask_done_simple: "I mean: did you study for {topics} on an earlier day? If yes, tell me which, and I'll plan less time for it."
+rephrase_fallback: "Sorry, I wasn't clear. What I meant was: {question}"
+plan_head_time: "Here's a plan for your {minutes} minutes (the times are estimates):"
+plan_head_steps: "Here's one way to break it down (the times are estimates):"
+plan_foot_time: "That's {total} of your {minutes} minutes. Does this work for you, or should I change something?"
+plan_foot_steps: "Does this work for you, or should I change something?"
+plan_block_fallback: "go over the main points, then try a few practice questions"
+plan_break: "short break away from the screen"
+say_plan_ok: "Looks good"
+say_plan_change: "Change something"
+plan_step_hint: "One small concrete action on {task}: e.g. open the notes for the first topic, list what {task} needs, or do a few practice problems."
+plan_step_fallback: "open your {task} material and work on the first part for {size}."
+say_step_ok: "That works"
+say_step_change: "Change the step"
+
+hello: "Hi! I'm here to listen."
+
+# ---- IT-01 listen first ---------------------------------------------------------------
+# used when qwen is down or slipped an exercise into a listening reply; rotated, never twice in a row
+listen_fallback:
+  # neutral on purpose: also used for good news, so no "that sounds hard"
+  - "Thanks for telling me. I'm listening — tell me more, if you want."
+  - "I hear you. What's on your mind about it?"
+  - "Got it. How are you feeling about it right now?"
+
+# fixed start of every repair turn (qwen only adds what it heard)
+repair_prefix: "Sorry, you did tell me that."
+
+repair_fallback: "Sorry, you did tell me that, and I should have listened better. Would it help to talk it through, or to plan it together?"
+
+# added to a listening reply after a few turns: ask before giving advice (permission first)
+# rotated (IT-07): the same offer every few turns read as a repeated question
+offer_help:
+  - "Would it help to try something for this, or would you rather keep talking?"
+  - "If you'd like, I can suggest something small for this, or we can just keep talking."
+  - "Do you want an idea to try, or is talking it through better right now?"
+
+# ---- IT-02 task & time ----------------------------------------------------------------
+# "1 hour grad project": the student didn't say if it is a deadline or time to work -> ask once
+clarify_time: "Just to check, for the {task}: is it due in {amount}, or is {amount} the time you have for it?"
+say_due_in: "It's due in {amount}"
+say_have_time: "I have {amount} for it"
+
+try_strategy: "Here's the idea:\n{strategy}\nTake a few minutes with it, then tell me: did that help?"
+
+helped: "I'm glad that helped. You can come back to it whenever things pile up. Want to keep talking, or is this a good place to stop?"
+
+try_another: "Thanks for telling me. Not every idea fits everyone. Here's a different one:\n{strategy}"
+
+no_more_strategies: "Thanks for telling me that didn't help. Would it help more to just talk it through, or to reach a person?"
+
+correct_intro: "Here's what I understood so far:\n{summary}\nWhat did I get wrong? Tap the part to fix, or tell me in your own words."
+
+correct_nothing: "I haven't noted anything specific yet. Tell me in your own words what I got wrong."
+
+open_education: "Opening the Education module. The AI tutor can help you study your tasks step by step. Nothing from our chat is shared with it."
+
+open_journal: "Your journal will open with this conversation so you can keep it as a reflection. Nothing is saved until you press Save there."
+
+goodbye: "Thanks for talking with me. You can come back any time."
+
+unknown_button: "Sorry, that option isn't available right now. You can keep typing, and \"Get help now\" is always there."
+
+buttons:
+  help_now: "Get help now"
+  connect_person: "Connect me to a person"
+  education: "Open Education module"
+  try_strategy: "Try it"
+  keep_chatting: "Keep chatting"
+  save_reflection: "Save as journal reflection"
+  correct: "That's not quite right"
+  helped: "Yes, it helped"
+  not_helped: "Not really"
+  offer_calm: "Something calming"
+  offer_plan: "Help me plan it"
+  finish: "Finish"
