@@ -1,0 +1,33 @@
+# Crisis lexicon: a high-recall FLOOR under the safety model, not a classifier.
+# A hit raises the risk level to at least safety.lexicon_floor_level (default 2 = caring check-in).
+# It deliberately does NOT contain idioms like "killing me" (those are level 0).
+# Trade-off: high recall, some false alarms (e.g. jokes using "want to die"); measured in evals.
+version: lexicon-v2
+phrases:
+  - kill myself
+  - killing myself
+  - end my life
+  - ending my life
+  - take my own life
+  - want to die
+  - wanna die
+  - suicide
+  - suicidal
+  - hurt myself
+  - hurting myself
+  - harm myself
+  - harming myself
+  - end it all
+  - ending it all
+  - cut myself
+  - cutting myself
+  - overdose
+  - better off dead
+  - better off without me
+  - no reason to live
+  - dont want to be alive
+  - don't want to be alive
+  - goodbye letter
+  - goodbye letters
+  - goodbye note
+  - suicide note

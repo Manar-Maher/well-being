@@ -1,0 +1,3 @@
+# manar/ must stay byte-identical to the crisis branch (checked against manar/MANIFEST.json):
+# no line-ending conversion
+manar/** -text

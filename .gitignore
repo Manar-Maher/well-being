@@ -1,0 +1,10 @@
+# API keys: never pushed
+.env
+# dataset text (licenses: keep out of git, as in Manar's repo)
+data/
+# results and the call cache hold dataset text too
+results/
+cache/
+__pycache__/
+# virtual environment
+.venv/

@@ -1,0 +1,6 @@
+# Campus and emergency contacts used inside templates as {PLACEHOLDERS}.
+# TODO (university): replace every value below with verified contacts before any real use.
+CAMPUS_COUNSELING: "[campus counseling office — contact to be added by the university]"
+EMERGENCY_NUMBER: "[local emergency number — to be added]"
+CRISIS_LINE: "[national crisis / mental-health line — to be added]"
+ACADEMIC_ADVISING: "[academic advising office — contact to be added]"

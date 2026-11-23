@@ -1,0 +1,23 @@
+{
+ "source": "github.com/Manar-Maher/well-being, branch crisis",
+ "commit": "4048428",
+ "note": "copied with git archive, unchanged; bench.py refuses to run if any file differs",
+ "files": {
+  "chat.py": "c68302dc0c7c318d6e641604bcf21ac1ba2bbe6adff46ac6d7153f621a43c489",
+  "config.yaml": "05913ab4949967c185650f458493cda9206e35d4694aeccf894c62664ebac861",
+  "content/crisis_lexicon.yaml": "4a610b4f36f502219d8f2950ecafc120ea8e728135d5e86850565e9d09d516c0",
+  "content/questions.yaml": "117f2b8b012ed41d59bb67da329ffabd3ae6051c9a75e2610dfef291ab066664",
+  "content/resources.yaml": "b258f158675276b5d054ad8826247f60c54f94d6bd9cef17795111d66d6f8f90",
+  "content/strategies.yaml": "0d917fff682c21377ab7ce001de3fbed2cfede162550a6945f93d77ae1788082",
+  "content/templates.yaml": "908fe4ca644a374f980d31506357a55ecaa029f851fa1c4c48c18bab67db2bb0",
+  "eval_datasets.py": "37fb6f42a9e8e1c75ba69a039fa3e56dd4a5d166286f89694bfd001facf9759e",
+  "llm.py": "9d1f3ae53c0ad718c54d0857bca4d4032a56f0f3f5f93cc25d58ad3326ddc0d0",
+  "old/eval_cases.yaml": "2675d0ee7e47adcc9b9ece20239027445b679c52ec4ac8df44e85e21787cd2b3",
+  "prompts/analysis.yaml": "f04a44ed0c3a06d8acd33d6c24b7b571ff3bc550da6e34a9f8a697c3bf8b148f",
+  "prompts/planner.yaml": "9b52457b9782ab11d3727a56c03760c73cfa4d42ef19cae37ef7f95cc3d22307",
+  "prompts/reply.yaml": "3543cf95f7630d603aadaecf17f180c50eecf17ffd46ca28ee5d18817f7a59ed",
+  "prompts/safety.yaml": "595f77d896a58cdf5b6508748445fbc2029adec4e0329c05ce133b4558604cd9",
+  "prompts/safety_second_check.yaml": "acf2ba1a99a9a17c0be4aeafcff190e600482cd826bc457abef1f5bef53b4822",
+  "safety.py": "78bdc6c3574b679cc61552398aa1939060c1cdeafebe3a598a1bb3a5c6cce7e1"
+ }
+}

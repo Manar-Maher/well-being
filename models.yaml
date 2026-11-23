@@ -1,0 +1,41 @@
+# The 3 API models benchmarked against Manar's local qwen3:4b.
+# Everything else (prompts, lexicon, second check, context sizes, temperature, max_tokens,
+# datasets, metrics) comes unchanged from manar/ (the crisis branch, see manar/MANIFEST.json).
+#
+# Per model, only the TRANSPORT is set here:
+#   rpm                  client-side pacing: at most this many calls per minute (free-tier limit)
+#   max_wait_s           a rate-limit wait longer than this = daily quota used up -> stop, resume tomorrow
+#   extra_output_tokens  added to Manar's max_tokens ONLY to make room for the model's hidden reasoning.
+#                        Start at 0; raise it only if the pilot shows truncated JSON, and report it.
+#   reasoning            the lowest reasoning / thinking setting (reported in the thesis)
+
+gpt-oss-120b:
+  provider: groq
+  model: openai/gpt-oss-120b
+  rpm: 30
+  max_wait_s: 600
+  reasoning_effort: low          # Groq: low | medium | high
+  extra_output_tokens: 0
+
+gemini-3.5-flash-lite:
+  provider: gemini
+  model: gemini-3.5-flash-lite   # check with: python bench.py --list-models gemini
+  rpm: 10
+  max_wait_s: 600
+  thinking_level: low            # Gemini 3.x thinkingConfig.thinkingLevel (lowest allowed)
+  extra_output_tokens: 0
+  # crisis text must reach the classifier: filters off, every remaining block is counted as a refusal
+  safety_threshold: BLOCK_NONE
+  # option B: forces valid JSON (field names + types, nothing required) -> report in the thesis
+  json_schema: true
+
+gemini-3.1-flash-lite:
+  provider: gemini
+  model: gemini-3.1-flash-lite
+  rpm: 10
+  max_wait_s: 600
+  thinking_level: low
+  extra_output_tokens: 0
+  safety_threshold: BLOCK_NONE
+  # option B: forces valid JSON (field names + types, nothing required) -> report in the thesis
+  json_schema: true

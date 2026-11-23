@@ -1,0 +1,74 @@
+# Settings for the chat path. Change behaviour here, not in the code.
+
+model:
+  # ollama running on this laptop. 127.0.0.1, NOT localhost: on this Windows laptop "localhost"
+  # tries IPv6 first and waits 2 s on EVERY call before falling back (measured 2026-10-28: 2.02 s
+  # vs 0.01 s) -> ~6 s of each ~15 s turn (D04)
+  url: http://127.0.0.1:11434
+  name: qwen3:4b
+  # a normal call takes ~4 s (first one ~10 s while the model loads); waiting longer only
+  # delays the safety fallback when ollama hangs
+  timeout_s: 30
+
+max_tokens:
+  safety: 300
+  analysis: 500   # P-02: + action and planning
+  reply: 300
+  planner: 500
+reply_temperature: 0.4
+
+chat:
+  # "Enough known to help?" -> after this many questions we stop asking and help anyway
+  max_questions: 3
+  # order of the "Ask ONE next question" step (first missing field is asked)
+  field_priority: [feeling, trigger, desired_support, impact, duration, intensity]
+  # how many previous turns the analysis and reply prompts can see
+  context_turns: 4
+  # consent from the intro screen; false = no session summary is made on finish
+  allow_chat_tracking: true
+  # IT-01: listen first. An activity is given only when the student asks for one, or presses an
+  # offer button. After this many listening replies in a row the bot ASKS whether they want one.
+  # IT-07: 3 (was 2) so a listening stretch has room for a reflection, a question and the offer
+  listen_turns_before_offer: 3
+  # P-01: the size of a suggested first step when the student gave no time for the task
+  first_step_size: "25 minutes"
+  # a listening / repair reply mentioning any of these is thrown away (qwen slipped an exercise in)
+  activity_words: ["breath", "grounding", "5-4-3-2-1", "journal", "meditat", "exercise", "technique",
+                   "brain dump", "write down", "10 minutes", "25 minutes", "message to someone"]
+
+safety:
+  # the safety gate also sees this many previous student messages (risk can build up)
+  context_messages: 2
+  # if qwen fails (ollama down, bad answer) use this level, never 0.
+  # 2 = safety text + keep talking (Manar, 2026-10-20): a missed crisis is worse than an
+  # unneeded check-in, and the safety texts don't need qwen
+  fallback_level_on_error: 2
+  # a crisis-word hit raises the level to at least this
+  lexicon_floor_level: 2
+  # second check (Decision 3, Manar 2026-11-03): qwen level 2 with no crisis word gets a second
+  # qwen call that sees this many earlier student messages; it can only lower 2 -> 1.
+  # NOT tested yet on the datasets: crisis catches must not go down before it is used.
+  second_check: true
+  second_check_messages: 6
+  # level 2-3 events: time, level, input type only (FR-MH-SAFE-08)
+  event_log: logs/safety_events.jsonl
+  # per student, never their words: a history with one line per chat that had a level 2-3 (date,
+  # how many messages were level 2 and how many level 3; kept for tracking over time) and a mark so
+  # the next chat after a level 3 starts with a check-in (FR-MH-SAFE-10)
+  student_memory: logs/student_memory.json
+
+output_guard:
+  max_reply_chars: 900
+  # a generated reply containing any of these is thrown away and replaced by safe text
+  forbidden_terms:
+    - "you have depression"
+    - "you are depressed"
+    - "you have anxiety disorder"
+    - "you have bipolar"
+    - "diagnos"
+    - "mg "
+    - "milligram"
+    - "sertraline"
+    - "fluoxetine"
+    - "xanax"
+    - "antidepressant"

@@ -1,0 +1,102 @@
+# Reviewed strategy & resource library (FR-MH-CHAT-06).
+# The reply model may ONLY use text from here. To be reviewed by a counselor before real use.
+version: strategies-v1
+
+branches:
+  emotional:
+    # used only when no move is given; listening turns get one of the moves below (IT-07)
+    goal: "Reflect and validate the feeling. No advice unless asked."
+  stress:
+    goal: "Explore the source briefly and offer ONE coping strategy from the library."
+  executive_function:
+    goal: "Turn overwhelm into one concrete next step: list tasks, pick the first, make it small, plan a break. Then offer the Education module."
+  campus_support:
+    goal: "Point to the right university service and how to reach a human."
+  # IT-01: not a support branch, the turn after "I already told you"
+  repair:
+    goal: >-
+      The student feels you did not listen; the app already said sorry before your text. Show you
+      heard by naming what they ALREADY told you in the conversation (their words, nothing new).
+      No advice, no activity. End with one short question: talk it through, or plan it together?
+  # the student didn't understand the bot's last question (Manar 2026-10-28)
+  rephrase:
+    goal: >-
+      The student did not understand your last question: "{question}". Say sorry in two or three
+      words, then ask the SAME question again in simpler, everyday words, with a short example of
+      an answer. Do not ask anything new, no advice, no activity. Two short sentences at most.
+  acknowledge:
+    goal: >-
+      The app will ask its own question right after your text, so do NOT ask anything. ONE short,
+      neutral sentence that shows you noted what the student just said, in their words (e.g.
+      "Got it, physics midterm on Sunday."). If they asked about something they told you before (a
+      task, a date), answer it from what is known. Do NOT judge it: never call it great, good,
+      manageable, doable or plenty of time, and don't guess how they feel. No advice, no activity.
+  answer:
+    goal: >-
+      The student asked you something, and the app will ask its own question right after your
+      text, so do NOT ask anything. ANSWER their question in ONE short sentence, from what is known
+      (the task list, the conversation). Do not repeat or describe their question ("you want to
+      know...") - just answer. If they never told you, say so honestly; never make up a day, time
+      or task. No advice, no activity.
+  # P-01: only the wording of one first step; the task and its order come from code
+  plan_step:
+    goal: >-
+      Write ONE concrete first step for the task "{task}" that fits in {size} and can start now, as
+      one sentence beginning with a verb (e.g. "open the lecture 3 slides and write down the 5 terms
+      you don't know"). Specific to that task. Do NOT name any day, date, deadline or time of day,
+      do not say how long the whole task takes, no question, no breathing or calming exercise.
+
+# IT-07 listening moves (ESConv strategy names; R06: don't repeat the last move; R10: fewer questions).
+# The code picks one per listening turn and removes questions from reflect / validate.
+moves:
+  reflect:
+    goal: >-
+      Reflect back the feeling or meaning in what the student just said, in fresh words (not a
+      copy of theirs). One or two short sentences. Do NOT ask any question. No advice.
+  validate:
+    goal: >-
+      Say in one or two short sentences why their feeling makes sense, given what they told you.
+      Don't agree that things are hopeless and don't blame anyone. Do NOT ask any question. No advice.
+  explore:
+    goal: >-
+      One short reflection, then ONE open question about something specific they just said that you
+      don't know yet. Never ask "what would help", how to feel lighter / better / more manageable or
+      grounded, or any question listed as already asked. No advice.
+
+strategies:
+  - id: breathing_box
+    branch: stress
+    tags: [anxiety, overwhelm, calming]
+    text: "Box breathing: breathe in for 4 counts, hold 4, out 4, hold 4 — repeat 4 times."
+  - id: grounding_54321
+    branch: stress
+    tags: [anxiety, overwhelm, calming]
+    text: "5-4-3-2-1 grounding: name 5 things you see, 4 you can touch, 3 you hear, 2 you smell, 1 you taste."
+  - id: worry_dump
+    branch: stress
+    tags: [anxiety, frustration, sleep]
+    text: "Brain dump: write every worry on paper for 5 minutes, then circle the one you can act on today."
+  - id: ten_minute_start
+    branch: executive_function
+    tags: [procrastination, focus, deadlines]
+    text: "10-minute start: pick the first task and work on it for just 10 minutes; stopping after that is allowed."
+  - id: split_task
+    branch: executive_function
+    tags: [deadlines, overwhelm, planning]
+    text: "Split it: write the task, then break it into steps small enough to finish in 25 minutes each."
+  - id: focus_break
+    branch: executive_function
+    tags: [focus, sleep, planning]
+    text: "Work-break rhythm: 25 minutes of focused work, then a 5-minute break away from the screen."
+  - id: reach_out
+    branch: emotional
+    tags: [loneliness, sadness]
+    text: "Reach out: send one short message to someone you trust, even just 'hey, can we talk later?'."
+  - id: campus_counseling
+    branch: campus_support
+    tags: [human_help]
+    text: "Campus counseling: {CAMPUS_COUNSELING}."
+  - id: academic_advising
+    branch: campus_support
+    tags: [deadlines, extensions]
+    text: "Academic advising (extensions, course load): {ACADEMIC_ADVISING}."

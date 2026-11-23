@@ -1,0 +1,4 @@
+pyyaml
+# only for the MindGuard set (parquet file)
+pandas
+pyarrow
